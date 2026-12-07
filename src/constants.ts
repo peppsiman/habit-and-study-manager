@@ -90,7 +90,7 @@ export const CHILDREN_CONFIG: Record<ChildKey, ChildConfig> = {
     studyItems: [
       { id: 'dh_vitamin', name: '비타민', score: 10, category: 'STUDY', scoringType: 'CHECK' },
       { id: 'dh_math', name: '수학 3-2', score: 12, category: 'STUDY', scoringType: 'CHECK' },
-      { id: 'dh_ggaebong', name: '깨봉', score: 10, category: 'STUDY', scoringType: 'CHECK' },
+      { id: 'dh_ggaebong', name: '기계', score: 10, category: 'STUDY', scoringType: 'CHECK' },
       { id: 'dh_eng_book', name: '영어(책)', score: 10, category: 'STUDY', scoringType: 'CHECK' },
       { id: 'dh_eng_word', name: '영어(단어)', score: 10, category: 'STUDY', scoringType: 'CHECK' }
     ],
