@@ -18,7 +18,7 @@ import {
   Youtube
 } from 'lucide-react';
 import { CHILDREN_CONFIG } from '../constants';
-import { ChildConfig, ChildData, ChildKey, ScoreSummary, TimersMap } from '../types';
+import { AuthRole, ChildConfig, ChildData, ChildKey, ScoreSummary, TimersMap } from '../types';
 import { AlarmNotificationPermission } from '../utils/alarmAudio';
 import { formatMinutesReadable, formatTimer } from '../utils/scoreUtils';
 
@@ -31,6 +31,7 @@ interface YoutubeTimerTabProps {
   summaries: Record<ChildKey, ScoreSummary>;
   timers: TimersMap;
   isParentMode: boolean;
+  authRole: AuthRole;
   onSetChildTimerMinutes: (childKey: ChildKey, minutes: number) => void;
   onToggleChildTimer: (childKey: ChildKey) => void;
   onResetChildTimer: (childKey: ChildKey) => void;
@@ -53,6 +54,7 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
   summaries,
   timers,
   isParentMode,
+  authRole,
   onSetChildTimerMinutes,
   onToggleChildTimer,
   onResetChildTimer,
@@ -96,6 +98,9 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
     });
   };
 
+  const visibleChildKeys: ChildKey[] =
+    authRole === 'parent' ? ['suhyun', 'dahyun'] : [authRole];
+
   const remainingRatio =
     scoreSummary.totalEarnedMinutes > 0
       ? Math.min(100, (scoreSummary.remainingMinutes / scoreSummary.totalEarnedMinutes) * 100)
@@ -110,7 +115,9 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <Clock className="w-4 h-4 text-[#7567B8] shrink-0" />
               <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#2D2A32]">
-                수현 · 다현 유튜브 카운트다운 알림 타이머
+                {authRole === 'parent'
+                  ? '수현 · 다현 유튜브 카운트다운 알림 타이머'
+                  : `${currentConfig.name} 유튜브 카운트다운 알림 타이머`}
               </h2>
               {isParentMode && notificationPermission !== 'unsupported' && (
                 notificationPermission === 'granted' ? (
@@ -143,37 +150,51 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 shrink-0 w-full lg:w-auto">
+          <div
+            className={`${
+              authRole === 'parent'
+                ? 'grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto'
+                : 'flex items-center justify-end'
+            } shrink-0`}
+          >
             <button
               type="button"
               onClick={onTestAlarmSound}
-              className="px-2 sm:px-3 py-2 rounded-xl bg-white hover:bg-[#FAF8FF] text-[#6B5CA5] border border-[#DDD8F2] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
+              className="px-3 py-2 rounded-xl bg-white hover:bg-[#FAF8FF] text-[#6B5CA5] border border-[#DDD8F2] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
             >
               <Volume2 className="w-3.5 h-3.5 shrink-0" />
               <span>알림 테스트</span>
             </button>
-            <button
-              type="button"
-              onClick={onStartBothTimers}
-              className="px-2 sm:px-3.5 py-2 rounded-xl bg-[#3DA87E] hover:bg-[#31926C] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span>동시 시작</span>
-            </button>
-            <button
-              type="button"
-              onClick={onPauseBothTimers}
-              className="px-2 sm:px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F2FA] text-[#4B4670] border border-[#DDD8F2] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <Pause className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span>동시 정지</span>
-            </button>
+            {authRole === 'parent' && (
+              <>
+                <button
+                  type="button"
+                  onClick={onStartBothTimers}
+                  className="px-2 sm:px-3.5 py-2 rounded-xl bg-[#3DA87E] hover:bg-[#31926C] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                  <span>동시 시작</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onPauseBothTimers}
+                  className="px-2 sm:px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F2FA] text-[#4B4670] border border-[#DDD8F2] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <Pause className="w-3.5 h-3.5 fill-current shrink-0" />
+                  <span>동시 정지</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Dual Timer Modules */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(['suhyun', 'dahyun'] as ChildKey[]).map((childKey) => {
+        {/* Timer Modules (2 for Parent, 1 for Child) */}
+        <div
+          className={`grid grid-cols-1 ${
+            visibleChildKeys.length > 1 ? 'md:grid-cols-2 ' : ''
+          }gap-4`}
+        >
+          {visibleChildKeys.map((childKey) => {
             const cfg = CHILDREN_CONFIG[childKey];
             const sum = summaries[childKey];
             const tState = timers[childKey];

@@ -3991,6 +3991,7 @@ export default function App() {
                   summaries={summaries}
                   timers={timers}
                   isParentMode={isParentMode}
+                  authRole={authRole}
                   onSetChildTimerMinutes={handleSetChildTimerMinutes}
                   onToggleChildTimer={handleToggleChildTimer}
                   onResetChildTimer={handleResetChildTimer}
