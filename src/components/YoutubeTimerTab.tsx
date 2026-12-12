@@ -72,6 +72,7 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
   const [customDeductInput, setCustomDeductInput] = useState('');
   const [watchMemoInput, setWatchMemoInput] = useState('');
   const [draftMinutes, setDraftMinutes] = useState<Partial<Record<ChildKey, string>>>({});
+  const [showBlockedHelp, setShowBlockedHelp] = useState(false);
 
   const handleCustomSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,19 +136,41 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
                     <span>백그라운드 알림 켜기</span>
                   </button>
                 ) : (
-                  <span
-                    title="브라우저 사이트 설정에서 알림을 허용할 수 있습니다"
-                    className="px-2.5 py-0.5 rounded-full bg-[#FEF2D6] border border-[#F8DC9F] text-[#9A5B13] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onRequestNotificationPermission();
+                      setShowBlockedHelp((prev) => !prev);
+                    }}
+                    className="px-2.5 py-0.5 rounded-full bg-[#FEF2D6] hover:bg-[#FDE6B6] border border-[#F8DC9F] text-[#9A5B13] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                   >
                     <BellOff className="w-3 h-3 shrink-0" />
-                    <span>브라우저 알림 차단됨</span>
-                  </span>
+                    <span>브라우저 알림 차단됨 · 해제 방법</span>
+                  </button>
                 )
               )}
             </div>
             <p className="text-xs text-stone-500">
               최종 로그인된 부모님 기기에서만 타이머 시작·중지·시간 차감이 가능하며, 다른 기기에서 로그인하면 기존 기기는 자동 로그아웃됩니다.
             </p>
+            {isParentMode && notificationPermission === 'denied' && showBlockedHelp && (
+              <div className="text-[11px] text-[#8A5615] bg-[#FEF6E4] border border-[#F6DFAC] rounded-xl p-3 space-y-1.5 leading-relaxed">
+                <div className="font-bold">브라우저에서 알림이 차단되어 있어 직접 허용으로 바꿔야 합니다</div>
+                <ul className="list-disc list-inside space-y-0.5">
+                  <li><strong>Android Chrome</strong>: 주소창 왼쪽 아이콘(🔒/설정) → 권한 → 알림 → <strong>허용</strong></li>
+                  <li><strong>Android 홈 화면 앱</strong>: 앱 아이콘 길게 누르기 → 앱 정보(ⓘ) → 알림 → <strong>허용</strong></li>
+                  <li><strong>iPhone / iPad</strong>: 홈 화면 앱으로 연 뒤 기기 설정 → 알림 → 학습매니저 → <strong>알림 허용</strong></li>
+                  <li><strong>PC Chrome / Edge</strong>: 주소창 왼쪽 아이콘 클릭 → 알림 → <strong>허용</strong></li>
+                </ul>
+                <button
+                  type="button"
+                  onClick={onRequestNotificationPermission}
+                  className="mt-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF8F5] border border-[#E6D3A3] text-[#8A5615] font-semibold transition-colors"
+                >
+                  허용 후 상태 다시 확인
+                </button>
+              </div>
+            )}
             {isParentMode && !isStandalonePwa() && (
               <p className="md:hidden text-[11px] text-[#5B4EA3] bg-[#EFEBFD]/70 border border-[#DFDCF2] rounded-lg px-2.5 py-1.5 leading-snug">
                 {isIosDevice()

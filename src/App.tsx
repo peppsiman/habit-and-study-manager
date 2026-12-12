@@ -251,6 +251,15 @@ export default function App() {
 
   useEffect(() => {
     void registerAlarmServiceWorker();
+    const syncPermission = () => {
+      setNotificationPermission(getAlarmNotificationPermission());
+    };
+    window.addEventListener('focus', syncPermission);
+    document.addEventListener('visibilitychange', syncPermission);
+    return () => {
+      window.removeEventListener('focus', syncPermission);
+      document.removeEventListener('visibilitychange', syncPermission);
+    };
   }, []);
 
   const [toastMessage, setToastMessage] = useState<ToastState | null>(null);
