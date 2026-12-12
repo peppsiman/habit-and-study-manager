@@ -1,0 +1,24 @@
+{
+  "name": "수현·다현 주간 학습 & 습관 매니저",
+  "short_name": "학습매니저",
+  "description": "평일 학습과 생활습관 채점, 주말 보충 가점, 실시간 남매 유튜브 타이머 및 100칸 칭찬스티커 보드 관리 앱",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF9F7",
+  "theme_color": "#4B4670",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

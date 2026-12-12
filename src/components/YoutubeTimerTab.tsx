@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { CHILDREN_CONFIG } from '../constants';
 import { AuthRole, ChildConfig, ChildData, ChildKey, ScoreSummary, TimersMap } from '../types';
-import { AlarmNotificationPermission } from '../utils/alarmAudio';
+import { AlarmNotificationPermission, isIosDevice, isStandalonePwa } from '../utils/alarmAudio';
 import { formatMinutesReadable, formatTimer } from '../utils/scoreUtils';
 
 const TIMER_PRESET_MINUTES = [10, 15, 20, 30, 40, 60];
@@ -148,6 +148,13 @@ export const YoutubeTimerTab: React.FC<YoutubeTimerTabProps> = ({
             <p className="text-xs text-stone-500">
               최종 로그인된 부모님 기기에서만 타이머 시작·중지·시간 차감이 가능하며, 다른 기기에서 로그인하면 기존 기기는 자동 로그아웃됩니다.
             </p>
+            {isParentMode && !isStandalonePwa() && (
+              <p className="md:hidden text-[11px] text-[#5B4EA3] bg-[#EFEBFD]/70 border border-[#DFDCF2] rounded-lg px-2.5 py-1.5 leading-snug">
+                {isIosDevice()
+                  ? 'iPhone/iPad에서는 Safari 공유 → [홈 화면에 추가]로 열면 백그라운드 알림을 받을 수 있습니다. (유튜브 시청 중에는 다른 부모 기기·PC 사용 권장)'
+                  : '모바일 백그라운드 알림을 받으려면 [백그라운드 알림 켜기]를 허용하고, 브라우저 메뉴에서 [홈 화면에 추가 / 앱 설치]를 권장합니다.'}
+              </p>
+            )}
           </div>
 
           <div

@@ -598,6 +598,8 @@ export async function sendTimerCompleteNotification(
   const options: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
     body,
     tag,
+    icon: '/favicon.png',
+    badge: '/favicon-32x32.png',
     renotify: true,
     requireInteraction: true,
     vibrate: [300, 150, 300, 150, 400]
@@ -640,6 +642,43 @@ export async function closeTimerCompleteNotifications(tag?: string): Promise<voi
   } catch {
     // Ignore notification close errors
   }
+}
+
+export async function syncServiceWorkerTimers(
+  timers: {
+    childKey: string;
+    title: string;
+    body: string;
+    tag: string;
+    endsAt: number;
+  }[]
+): Promise<void> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const target = navigator.serviceWorker.controller || registration?.active;
+    if (!target) return;
+    target.postMessage({
+      type: timers.length > 0 ? 'SYNC_TIMERS' : 'CLEAR_TIMERS',
+      timers
+    });
+  } catch {
+    // Ignore SW postMessage errors
+  }
+}
+
+export function isStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches === true ||
+    nav.standalone === true
+  );
+}
+
+export function isIosDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 }
 
 export async function requestScreenWakeLock(): Promise<void> {

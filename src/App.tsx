@@ -108,6 +108,7 @@ import {
   startBackgroundTimerKeepAlive,
   startContinuousAlarmSound,
   stopBackgroundTimerKeepAlive,
+  syncServiceWorkerTimers,
   unlockAlarmAudio
 } from './utils/alarmAudio';
 import { LoginScreen } from './components/LoginScreen';
@@ -1198,6 +1199,42 @@ export default function App() {
     timers.dahyun.isRunning,
     timers.suhyun.isAlarmRinging,
     timers.dahyun.isAlarmRinging
+  ]);
+
+  // Sync running countdown end timestamps to Service Worker as a mobile background backup
+  useEffect(() => {
+    if (!isParentMode) {
+      void syncServiceWorkerTimers([]);
+      return;
+    }
+
+    const activeTimers = (['suhyun', 'dahyun'] as ChildKey[])
+      .filter((ck) => timers[ck].isRunning && typeof timers[ck].startedAt === 'number')
+      .map((ck) => {
+        const t = timers[ck];
+        const cfg = CHILDREN_CONFIG[ck];
+        const baseSec = Math.max(0, t.baseRemainingSeconds ?? t.targetMinutes * 60);
+        const endsAt = (t.startedAt as number) + baseSec * 1000;
+        return {
+          childKey: ck,
+          title: `${cfg.name} 유튜브 시청 시간 종료!`,
+          body: buildTimerEndMessage(cfg.name, t.targetMinutes || DEFAULT_TIMER_MINUTES),
+          tag: `youtube-timer-alarm-${ck}`,
+          endsAt
+        };
+      });
+
+    void syncServiceWorkerTimers(activeTimers);
+  }, [
+    isParentMode,
+    timers.suhyun.isRunning,
+    timers.suhyun.startedAt,
+    timers.suhyun.baseRemainingSeconds,
+    timers.suhyun.targetMinutes,
+    timers.dahyun.isRunning,
+    timers.dahyun.startedAt,
+    timers.dahyun.baseRemainingSeconds,
+    timers.dahyun.targetMinutes
   ]);
 
   // Continuous melodic bell alarm loop & OS background notification ONLY on the active logged-in parent device
